@@ -95,6 +95,18 @@ input:focus-visible,button:focus-visible{outline:3px solid #9fb2ff;outline-offse
 .dot{position:absolute;top:6px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:var(--red);display:none}
 .row.grey{opacity:.6}
 .row.grey .ico{color:var(--mut)}
+.lesson-body{margin-top:10px;padding:12px 14px;background:#f6f8ff;border-radius:12px;font-size:.95rem;line-height:1.5}
+.lesson-body h4{margin:12px 0 4px;color:var(--navy);font-size:1rem}
+.lesson-body h4:first-child{margin-top:0}
+.lesson-body .exm{margin:6px 0;padding-left:10px;border-left:3px solid var(--red)}
+.lesson-body .exm small{display:block;color:var(--mut)}
+.lesson-body ul{margin:4px 0;padding-left:20px}
+.voc-item{padding:12px 0;border-bottom:1px solid var(--line)}
+.voc-item:last-child{border-bottom:0}
+.voc-item b{font-size:1.05rem}
+.voc-item .tr{color:var(--navy);font-weight:600}
+.voc-item small{display:block;color:var(--mut);margin-top:2px}
+.btn-del{margin-top:6px;padding:6px 10px;border:1.5px solid var(--red);border-radius:10px;background:#fff;color:var(--red);font-weight:700;font-size:.8rem;cursor:pointer}
 .btn-sm{margin-top:8px;padding:8px 12px;border:0;border-radius:10px;background:var(--navy);color:#fff;font-weight:700;font-size:.85rem;cursor:pointer}
 @media (prefers-reduced-motion:no-preference){.view.on{animation:in .16s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
 </style>
@@ -132,15 +144,101 @@ input:focus-visible,button:focus-visible{outline:3px solid #9fb2ff;outline-offse
   <div id="v-cal" class="view"></div>
   <div id="v-les" class="view"></div>
   <div id="v-ann" class="view"></div>
+  <div id="v-voc" class="view"></div>
 
   <nav class="tabs">
     <button class="tab on" data-tab="home"><svg class="ico" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Accueil</button>
     <button class="tab" data-tab="cal"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendrier</button>
     <button class="tab" data-tab="les"><svg class="ico" viewBox="0 0 24 24"><path d="M4 4h10a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M4 16a4 4 0 0 1 4-4"/></svg>Leçons</button>
     <button class="tab" data-tab="ann"><svg class="ico" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Annonces<i class="dot" id="dot"></i></button>
+    <button class="tab" data-tab="voc"><svg class="ico" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h4"/></svg>Vocabulaire</button>
   </nav>
 </section>
 
+<script>
+/*
+ * Contenu texte des leçons 1 à 5 (US English Madagascar).
+ * Indexé par numéro de leçon. Aucune image : texte uniquement.
+ * Blocs : { t: 'h' | 'p' | 'ex' | 'list', ... }
+ *   h    : titre de section        { t:'h', x:'...' }
+ *   p    : paragraphe              { t:'p', x:'...' }
+ *   ex   : exemple anglais/français { t:'ex', en:'...', fr:'...' }
+ *   list : liste à puces           { t:'list', items:['...', '...'] }
+ */
+window.LESSON_CONTENT = {
+  1: [
+    { t: 'h', x: 'Objectif' },
+    { t: 'p', x: 'Savoir se présenter et saluer quelqu’un en anglais.' },
+    { t: 'h', x: 'Les salutations' },
+    { t: 'list', items: ['Hello / Hi : bonjour (à tout moment de la journée).', 'Good morning : bonjour (le matin).', 'Good afternoon : bonjour (l’après-midi).', 'Good evening : bonsoir.', 'Goodbye / Bye : au revoir.'] },
+    { t: 'h', x: 'Le verbe « to be » au présent' },
+    { t: 'p', x: 'Pour dire qui on est ou comment on va, on utilise le verbe to be : I am (je suis), you are (tu / vous êtes), he is (il est), she is (elle est), we are (nous sommes), they are (ils / elles sont).' },
+    { t: 'ex', en: 'I am Hery.', fr: 'Je suis Hery.' },
+    { t: 'ex', en: 'She is my teacher.', fr: 'Elle est mon professeur.' },
+    { t: 'h', x: 'Se présenter' },
+    { t: 'list', items: ['My name is … : je m’appelle …', 'I am from … : je viens de …', 'Nice to meet you : enchanté(e).'] },
+    { t: 'ex', en: 'Hello, my name is Rado. I am from Antananarivo. Nice to meet you!', fr: 'Bonjour, je m’appelle Rado. Je viens d’Antananarivo. Enchanté !' },
+    { t: 'h', x: 'À retenir' },
+    { t: 'p', x: 'Dans une présentation, on dit d’abord son nom, puis d’où l’on vient, puis on répond par « Nice to meet you ».' }
+  ],
+  2: [
+    { t: 'h', x: 'Objectif' },
+    { t: 'p', x: 'Dire les nombres, la date et l’heure.' },
+    { t: 'h', x: 'Les nombres' },
+    { t: 'p', x: 'De 1 à 12 : one, two, three, four, five, six, seven, eight, nine, ten, eleven, twelve. Les dizaines : twenty (20), thirty (30), forty (40), fifty (50).' },
+    { t: 'ex', en: 'I have twenty-five books.', fr: 'J’ai vingt-cinq livres.' },
+    { t: 'h', x: 'Les jours et les mois' },
+    { t: 'list', items: ['Les jours s’écrivent avec une majuscule : Monday (lundi), Tuesday (mardi), Wednesday (mercredi), Thursday (jeudi), Friday (vendredi), Saturday (samedi), Sunday (dimanche).', 'Les mois aussi : January (janvier), February (février), March (mars)…'] },
+    { t: 'h', x: 'L’heure' },
+    { t: 'p', x: 'On dit l’heure avec it is : it is seven o’clock (il est sept heures). Pour les minutes : it is seven fifteen (sept heures quinze), it is seven thirty (sept heures et demie).' },
+    { t: 'ex', en: 'The class starts on Monday at eight thirty.', fr: 'Le cours commence lundi à huit heures et demie.' },
+    { t: 'h', x: 'À retenir' },
+    { t: 'p', x: 'Pour parler d’un jour précis, on met on devant le jour : on Monday, on Friday.' }
+  ],
+  3: [
+    { t: 'h', x: 'Objectif' },
+    { t: 'p', x: 'Décrire ses habitudes et sa routine quotidienne.' },
+    { t: 'h', x: 'Le présent simple' },
+    { t: 'p', x: 'On utilise le présent simple pour une habitude ou une action qui se répète. À la troisième personne du singulier (he, she, it), on ajoute un -s au verbe.' },
+    { t: 'list', items: ['I work / you work / we work / they work', 'He works / she works / it works'] },
+    { t: 'ex', en: 'I get up at six. She works in an office.', fr: 'Je me lève à six heures. Elle travaille dans un bureau.' },
+    { t: 'h', x: 'La négation' },
+    { t: 'p', x: 'On ajoute do not (don’t) ou does not (doesn’t) avant le verbe. Avec he, she, it, on utilise doesn’t et le verbe reste à la base.' },
+    { t: 'ex', en: 'I don’t drink coffee. He doesn’t like rice.', fr: 'Je ne bois pas de café. Il n’aime pas le riz.' },
+    { t: 'h', x: 'Mots utiles pour la routine' },
+    { t: 'list', items: ['get up : se lever', 'have breakfast : prendre le petit-déjeuner', 'go to school / work : aller à l’école / au travail', 'go to bed : aller se coucher'] },
+    { t: 'h', x: 'À retenir' },
+    { t: 'p', x: 'Pour une routine, on utilise souvent always (toujours), usually (d’habitude), sometimes (parfois), never (jamais), placés avant le verbe.' }
+  ],
+  4: [
+    { t: 'h', x: 'Objectif' },
+    { t: 'p', x: 'Poser des questions simples et y répondre.' },
+    { t: 'h', x: 'Questions avec to be' },
+    { t: 'p', x: 'On inverse le sujet et le verbe : Are you… ? (es-tu / êtes-vous…), Is he… ? (est-il…), Are they… ? (sont-ils…).' },
+    { t: 'ex', en: 'Are you a student? — Yes, I am.', fr: 'Es-tu étudiant ? — Oui, je le suis.' },
+    { t: 'h', x: 'Questions avec do et does' },
+    { t: 'p', x: 'Pour les autres verbes, on commence par Do (ou Does avec he, she, it) : Do you speak English? (parles-tu anglais ?), Does she live here? (habite-t-elle ici ?).' },
+    { t: 'h', x: 'Les mots interrogatifs' },
+    { t: 'list', items: ['What : quoi, qu’est-ce que', 'Where : où', 'When : quand', 'Who : qui', 'How : comment', 'Why : pourquoi'] },
+    { t: 'ex', en: 'Where do you live? — I live in Ampefiloha.', fr: 'Où habites-tu ? — J’habite à Ampefiloha.' },
+    { t: 'h', x: 'À retenir' },
+    { t: 'p', x: 'Pour répondre, on reprend le verbe de la question : Do you…? → Yes, I do. Is he…? → No, he isn’t.' }
+  ],
+  5: [
+    { t: 'h', x: 'Objectif' },
+    { t: 'p', x: 'Décrire une personne, un lieu ou un objet.' },
+    { t: 'h', x: 'Les adjectifs' },
+    { t: 'p', x: 'En anglais, l’adjectif se place avant le nom et reste invariable : a big house (une grande maison), big houses (de grandes maisons).' },
+    { t: 'list', items: ['big (grand), small (petit)', 'new (neuf), old (vieux, ancien)', 'good (bon), bad (mauvais)', 'beautiful (beau, belle), tall (grand de taille), short (petit de taille)'] },
+    { t: 'ex', en: 'She has a beautiful new bag.', fr: 'Elle a un beau sac neuf.' },
+    { t: 'h', x: 'There is / There are' },
+    { t: 'p', x: 'Pour dire qu’il existe quelque chose : there is (il y a, singulier), there are (il y a, pluriel).' },
+    { t: 'ex', en: 'There is a school near my house. There are three classrooms.', fr: 'Il y a une école près de ma maison. Il y a trois salles de classe.' },
+    { t: 'h', x: 'À retenir' },
+    { t: 'p', x: 'Pour la négation, on dit there isn’t ou there aren’t. Pour une question : Is there… ? ou Are there… ?' }
+  ]
+};
+</script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
 import { getAuth, signInAnonymously, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
@@ -314,6 +412,18 @@ async function confirmAbsence(l) {
   renderLessons();
 }
 
+let OPEN_LESSON = null;
+function lessonBody(blocks) {
+  const d = el('div', 'lesson-body');
+  blocks.forEach(b => {
+    if (b.t === 'h') d.appendChild(el('h4', '', b.x));
+    else if (b.t === 'p') d.appendChild(el('p', '', b.x));
+    else if (b.t === 'ex') { const x = el('div', 'exm', b.en); x.appendChild(el('small', '', b.fr)); d.appendChild(x); }
+    else if (b.t === 'list') { const u = el('ul'); b.items.forEach(i => u.appendChild(el('li', '', i))); d.appendChild(u); }
+  });
+  return d;
+}
+
 function renderLessons() {
   const v = $('v-les'); v.textContent = '';
   const list = (FILE && FILE.lessons) || [];
@@ -331,6 +441,14 @@ function renderLessons() {
       const b = el('button', 'btn-sm', 'Confirmer mon absence');
       b.onclick = () => confirmAbsence(l);
       w.appendChild(b);
+    }
+    const content = window.LESSON_CONTENT && window.LESSON_CONTENT[l.lessonNumber];
+    if (content && (st === 'done' || st === 'current')) {
+      const open = OPEN_LESSON === l.lessonId;
+      const b = el('button', 'btn-sm', open ? 'Fermer la leçon' : 'Lire la leçon');
+      b.onclick = () => { OPEN_LESSON = open ? null : l.lessonId; renderLessons(); };
+      w.appendChild(b);
+      if (open) w.appendChild(lessonBody(content));
     }
     r.append(ic, w);
     card.appendChild(r);
@@ -350,8 +468,50 @@ function renderAnn() {
   });
 }
 
+/* ---------- mon vocabulaire (stocké sur cet appareil) ---------- */
+const vocKey = () => 'vocab__' + EMAIL;
+const VOC = () => { try { return JSON.parse(localStorage.getItem(vocKey()) || '[]'); } catch (e) { return []; } };
+const saveVoc = list => localStorage.setItem(vocKey(), JSON.stringify(list));
+
+function renderVoc() {
+  const v = $('v-voc'); v.textContent = '';
+  if (!EMAIL) return;
+  const card = el('div', 'card pad');
+  card.appendChild(el('h3', '', 'Ajouter un mot'));
+  const mk = (id, lab, ph) => { const l = el('label', '', lab); l.htmlFor = id; const i = el('input'); i.id = id; i.placeholder = ph; i.autocomplete = 'off'; return [l, i]; };
+  const [l1, mot] = mk('voc-mot', 'Mot en anglais', 'ex. library');
+  const [l2, tr] = mk('voc-tr', 'Traduction', 'ex. bibliothèque');
+  const [l3, ex] = mk('voc-ex', 'Exemple (facultatif)', 'ex. I go to the library on Monday.');
+  const b = el('button', 'btn', 'Enregistrer le mot');
+  const m = el('p', 'msg');
+  b.onclick = () => {
+    if (!mot.value.trim() || !tr.value.trim()) { m.textContent = 'Le mot et sa traduction sont obligatoires.'; m.className = 'msg err'; return; }
+    const list = VOC();
+    list.unshift({ id: Date.now(), mot: mot.value.trim(), trad: tr.value.trim(), ex: ex.value.trim() });
+    saveVoc(list);
+    renderVoc();
+  };
+  card.append(l1, mot, l2, tr, l3, ex, b, m);
+  v.appendChild(card);
+
+  const list = VOC();
+  const lc = el('div', 'card pad');
+  lc.appendChild(el('h3', '', 'Mes mots (' + list.length + ')'));
+  if (!list.length) lc.appendChild(el('p', 'empty', 'Aucun mot pour le moment.'));
+  list.forEach(w => {
+    const r = el('div', 'voc-item');
+    r.append(el('b', '', w.mot), el('div', 'tr', w.trad));
+    if (w.ex) r.appendChild(el('small', '', w.ex));
+    const d = el('button', 'btn-del', 'Supprimer');
+    d.onclick = () => { saveVoc(VOC().filter(x => x.id !== w.id)); renderVoc(); };
+    r.appendChild(d);
+    lc.appendChild(r);
+  });
+  v.appendChild(lc);
+}
+
 function render() {
-  renderHome(); renderCal(); renderLessons(); renderAnn();
+  renderHome(); renderCal(); renderLessons(); renderAnn(); renderVoc();
   const seen = Number(localStorage.getItem('annSeen') || 0);
   const newest = myAnn()[0];
   const ts = newest && newest.createdAt && newest.createdAt.toMillis ? newest.createdAt.toMillis() : 0;

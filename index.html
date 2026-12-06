@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16355f">
+<title>US English Madagascar - Élève</title>
+<style>
+:root{--ink:#16355f;--ink2:#40536e;--bg:#f3f6fa;--card:#fff;--line:#d9e1ec;--accent:#1f5fd6;--ok:#1b7f55;--err:#b3261e}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input{font:inherit}
+.screen{display:none;min-height:100vh;padding:24px 20px calc(24px + env(safe-area-inset-bottom))}
+.screen.on{display:block}
+.wrap{max-width:440px;margin:0 auto}
+h1{font-size:1.6rem;line-height:1.2;margin:0 0 6px}
+p.sub{margin:0 0 24px;color:var(--ink2)}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:28px;font-weight:600}
+.logo svg{width:34px;height:34px}
+label{display:block;font-weight:600;margin:16px 0 6px}
+input{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:3px solid #9bbcf5;outline-offset:1px}
+#code{letter-spacing:.2em;text-transform:uppercase;font-weight:600}
+.btn{display:block;width:100%;margin-top:22px;padding:14px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
+.btn:disabled{opacity:.6}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.msg{min-height:1.4em;margin-top:14px;font-size:.95rem}
+.msg.err{color:var(--err)}
+.hello{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 4px;font-size:1.05rem}
+.card p{margin:0;color:var(--ink2)}
+.row{display:flex;gap:12px;align-items:center}
+.row svg{flex:none;width:26px;height:26px;color:var(--accent)}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.meta b{display:block;font-size:.8rem;color:var(--ink2);font-weight:500}
+.soon{color:var(--ink2);font-size:.9rem}
+@media (prefers-reduced-motion:no-preference){.screen.on{animation:in .18s ease-out}@keyframes in{from{opacity:0}to{opacity:1}}}
+</style>
+</head>
+<body>
+
+<section id="s-load" class="screen on"><div class="wrap"><p class="sub">Chargement...</p></div></section>
+
+<section id="s-login" class="screen"><div class="wrap">
+  <div class="logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#1f5fd6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>
+    <span>US English Madagascar</span>
+  </div>
+  <h1>Connexion élève</h1>
+  <p class="sub">Entrez votre e-mail et le code reçu de l'école.</p>
+  <label for="email">E-mail</label>
+  <input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none">
+  <label for="code">Code d'accès</label>
+  <input id="code" type="text" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false">
+  <button id="go" class="btn">Se connecter</button>
+  <div id="msg" class="msg" role="alert"></div>
+</div></section>
+
+<section id="s-home" class="screen"><div class="wrap">
+  <div class="hello">
+    <div><h1 id="h-name">Bonjour</h1><p class="sub" id="h-sub" style="margin:0"></p></div>
+    <button id="out" class="btn ghost" style="width:auto;margin:0;padding:9px 14px">Quitter</button>
+  </div>
+  <div class="card"><div class="meta">
+    <div><b>Niveau</b><span id="h-level">-</span></div>
+    <div><b>Classe</b><span id="h-class">-</span></div>
+    <div><b>Accès valable jusqu'au</b><span id="h-until">-</span></div>
+  </div></div>
+  <div class="card"><div class="row">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>
+    <div><h2>Exercice du jour</h2><p class="soon">Bientôt disponible.</p></div>
+  </div></div>
+  <div class="card"><div class="row">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+    <div><h2>Mes notes</h2><p class="soon">Bientôt disponible.</p></div>
+  </div></div>
+</div></section>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
+import { getAuth, signInAnonymously, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+import { initializeFirestore, persistentLocalCache, doc, getDoc, setDoc, deleteDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+
+// A REMPLIR : config de l'appli web (même projet us-english-madagascar)
+const firebaseConfig = {
+  apiKey: 'AIzaSyDk3xGcyHuZGNJ832QCpsWMoGXoSy36rCs',
+  authDomain: 'us-english-madagascar.firebaseapp.com',
+  projectId: 'us-english-madagascar',
+  appId: '1:822878587730:web:ded8dca168c42f0529488b'
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = initializeFirestore(app, { localCache: persistentLocalCache() });
+const $ = id => document.getElementById(id);
+const show = id => document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+const setMsg = (t, err) => { $('msg').textContent = t || ''; $('msg').className = 'msg' + (err ? ' err' : ''); };
+
+async function loadFile(uid) {
+  const s = await getDoc(doc(db, 'studentSessions', uid));
+  if (!s.exists()) return false;
+  const email = s.data().email;
+  const f = await getDoc(doc(db, 'studentFiles', email));
+  const d = f.exists() ? f.data() : {};
+  $('h-name').textContent = d.name ? 'Bonjour ' + d.name : 'Bonjour';
+  $('h-sub').textContent = f.exists() ? '' : "Votre fiche n'est pas encore publiée par l'école.";
+  $('h-level').textContent = d.level || '-';
+  $('h-class').textContent = d.className || '-';
+  $('h-until').textContent = d.accessUntil ? d.accessUntil.toDate().toLocaleDateString('fr-FR') : '-';
+  show('s-home');
+  return true;
+}
+
+onAuthStateChanged(auth, async user => {
+  if (!user) return show('s-login');
+  try {
+    if (!(await loadFile(user.uid))) show('s-login');
+  } catch (e) {
+    if (e.code === 'permission-denied') {
+      show('s-login');
+      setMsg("Votre accès a expiré. Demandez un nouveau code à l'école.", true);
+    } else if (e.code === 'unavailable') {
+      setMsg('Pas de connexion internet.', true); show('s-login');
+    } else show('s-login');
+  }
+});
+
+$('go').onclick = async () => {
+  const email = $('email').value.trim().toLowerCase();
+  const code = $('code').value.trim().toUpperCase();
+  if (!email || code.length < 8) return setMsg('Saisissez votre e-mail et le code à 8 caractères.', true);
+  $('go').disabled = true; setMsg('');
+  try {
+    const cred = auth.currentUser ? { user: auth.currentUser } : await signInAnonymously(auth);
+    await setDoc(doc(db, 'studentSessions', cred.user.uid), { email, code, createdAt: serverTimestamp() });
+    await loadFile(cred.user.uid);
+  } catch (e) {
+    setMsg(e.code === 'permission-denied' ? 'E-mail ou code incorrect, ou code expiré.'
+      : e.code === 'unavailable' || e.code === 'auth/network-request-failed' ? 'Pas de connexion internet.'
+      : 'Connexion impossible (' + (e.code || 'erreur') + ').', true);
+  } finally { $('go').disabled = false; }
+};
+
+$('out').onclick = async () => {
+  try { if (auth.currentUser) await deleteDoc(doc(db, 'studentSessions', auth.currentUser.uid)); } catch (e) {}
+  await signOut(auth); $('code').value = ''; setMsg(''); show('s-login');
+};
+</script>
+</body>
+</html>

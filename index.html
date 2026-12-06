@@ -219,6 +219,7 @@ function renderHome() {
   info.append(
     row(ICON.wave, 'Vague', FILE.waveName + (FILE.waveStart ? ' (' + fdate(FILE.waveStart, { day: 'numeric', month: 'short' }) + (FILE.waveEnd ? ' au ' + fdate(FILE.waveEnd, { day: 'numeric', month: 'short', year: 'numeric' }) : '') + ')' : '')),
     row(ICON.cls, 'Classe', FILE.className),
+    row(ICON.cls, 'Niveau', lvl(FILE.level)),
     row(ICON.pin, 'Centre', FILE.centerName),
     row(ICON.user, 'Enseignant', FILE.teacherName)
   );
@@ -230,7 +231,7 @@ function renderHome() {
   list.forEach(s => {
     const c = el('div', 'chips'); (s.days || []).forEach(d => c.appendChild(el('span', 'chip', dayName(d))));
     sch.appendChild(c);
-    if (s.startTime) sch.appendChild(el('div', 'time', s.startTime + (s.endTime ? ' - ' + s.endTime : '')));
+    if (s.startTime) sch.appendChild(el('div', 'time', s.startTime + (s.endTime ? ' - ' + s.endTime : '') + (s.room ? ' · ' + s.room : '')));
   });
   v.appendChild(sch);
 

@@ -93,6 +93,9 @@ input:focus-visible,button:focus-visible{outline:3px solid #9fb2ff;outline-offse
 .tab.on{color:var(--navy)}
 .tab.on::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;background:var(--red);border-radius:0 0 3px 3px}
 .dot{position:absolute;top:6px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:var(--red);display:none}
+.row.grey{opacity:.6}
+.row.grey .ico{color:var(--mut)}
+.btn-sm{margin-top:8px;padding:8px 12px;border:0;border-radius:10px;background:var(--navy);color:#fff;font-weight:700;font-size:.85rem;cursor:pointer}
 @media (prefers-reduced-motion:no-preference){.view.on{animation:in .16s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
 </style>
 </head>
@@ -127,11 +130,13 @@ input:focus-visible,button:focus-visible{outline:3px solid #9fb2ff;outline-offse
 
   <div id="v-home" class="view on"></div>
   <div id="v-cal" class="view"></div>
+  <div id="v-les" class="view"></div>
   <div id="v-ann" class="view"></div>
 
   <nav class="tabs">
     <button class="tab on" data-tab="home"><svg class="ico" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Accueil</button>
     <button class="tab" data-tab="cal"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendrier</button>
+    <button class="tab" data-tab="les"><svg class="ico" viewBox="0 0 24 24"><path d="M4 4h10a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M4 16a4 4 0 0 1 4-4"/></svg>Leçons</button>
     <button class="tab" data-tab="ann"><svg class="ico" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Annonces<i class="dot" id="dot"></i></button>
   </nav>
 </section>
@@ -179,13 +184,15 @@ function row(icon, label, value) {
 }
 
 /* ---------- état ---------- */
-let FILE = null, ANN = [], calMonth = new Date();
+let FILE = null, ANN = [], calMonth = new Date(), EMAIL = null, LMSG = '';
+const CONFIRMED = new Set(JSON.parse(localStorage.getItem('confirmedLessons') || '[]'));
 calMonth.setDate(1);
 
 async function load(uid) {
   const s = await getDoc(doc(db, 'studentSessions', uid));
   if (!s.exists()) return false;
-  const f = await getDoc(doc(db, 'studentFiles', s.data().email));
+  EMAIL = s.data().email;
+  const f = await getDoc(doc(db, 'studentFiles', EMAIL));
   FILE = f.exists() ? f.data() : null;
   ANN = [];
   try {
@@ -282,6 +289,55 @@ function renderCal() {
   v.appendChild(lc);
 }
 
+const LESSON_TXT = { done: 'Terminée', current: 'À suivre', absent: 'Absent, confirmez votre absence', awaiting: 'Absence confirmée, en attente du professeur', locked: 'Verrouillée' };
+const ICO_LOCK = '<svg class="ico" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const ICO_DONE = '<svg class="ico" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const ICO_BOOK = '<svg class="ico" viewBox="0 0 24 24"><path d="M4 4h10a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M4 16a4 4 0 0 1 4-4"/></svg>';
+const confKey = id => EMAIL + '__' + id;
+
+function lessonStatut(l) {
+  if (l.statut === 'absent' && CONFIRMED.has(confKey(l.lessonId))) return 'awaiting';
+  return l.statut || 'locked';
+}
+
+async function confirmAbsence(l) {
+  LMSG = '';
+  try {
+    await setDoc(doc(db, 'studentConfirmations', confKey(l.lessonId)), { email: EMAIL, lessonId: l.lessonId, createdAt: serverTimestamp() });
+    CONFIRMED.add(confKey(l.lessonId));
+    localStorage.setItem('confirmedLessons', JSON.stringify([...CONFIRMED]));
+    LMSG = 'Absence confirmée. Le statut sera mis à jour après la prochaine synchronisation par l’école.';
+  } catch (e) {
+    LMSG = e.code === 'permission-denied' ? 'Confirmation impossible. Votre accès a peut-être expiré.' : 'Confirmation impossible (' + (e.code || 'erreur') + ').';
+  }
+  renderLessons();
+}
+
+function renderLessons() {
+  const v = $('v-les'); v.textContent = '';
+  const list = (FILE && FILE.lessons) || [];
+  if (!list.length) { v.appendChild(el('p', 'empty', 'Le programme de vos leçons sera publié par l’école.')); return; }
+  const card = el('div', 'card');
+  list.forEach(l => {
+    const st = lessonStatut(l);
+    const grey = st === 'absent' || st === 'awaiting' || st === 'locked';
+    const r = el('div', 'row' + (grey ? ' grey' : ''));
+    const ic = el('div'); ic.innerHTML = st === 'locked' ? ICO_LOCK : (st === 'done' ? ICO_DONE : ICO_BOOK);
+    const w = el('div');
+    const sub = LESSON_TXT[st] + (l.date ? ' · ' + fdate(l.date, { day: 'numeric', month: 'short' }) : '');
+    w.append(el('small', '', 'Leçon ' + (l.lessonNumber || '')), el('b', '', l.title || ''), el('small', '', sub));
+    if (st === 'absent') {
+      const b = el('button', 'btn-sm', 'Confirmer mon absence');
+      b.onclick = () => confirmAbsence(l);
+      w.appendChild(b);
+    }
+    r.append(ic, w);
+    card.appendChild(r);
+  });
+  v.appendChild(card);
+  if (LMSG) v.appendChild(el('p', 'note', LMSG));
+}
+
 function annDate(a) { const d = a.createdAt && a.createdAt.toDate ? a.createdAt.toDate() : new Date(); return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); }
 function renderAnn() {
   const v = $('v-ann'); v.textContent = '';
@@ -294,7 +350,7 @@ function renderAnn() {
 }
 
 function render() {
-  renderHome(); renderCal(); renderAnn();
+  renderHome(); renderCal(); renderLessons(); renderAnn();
   const seen = Number(localStorage.getItem('annSeen') || 0);
   const newest = myAnn()[0];
   const ts = newest && newest.createdAt && newest.createdAt.toMillis ? newest.createdAt.toMillis() : 0;
